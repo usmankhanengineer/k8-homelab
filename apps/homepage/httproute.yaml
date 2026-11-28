@@ -1,0 +1,24 @@
+# Homepage route via Traefik (Gateway API) - homelabs-k8
+# DNS: *.lab.usmankhan.engineer -> 192.168.1.20 (Traefik's MetalLB IP)
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: homepage
+  namespace: homepage
+  labels:
+    app.kubernetes.io/name: homepage
+spec:
+  parentRefs:
+    - name: traefik-gateway   # chart-managed Gateway
+      namespace: traefik
+      sectionName: web        # HTTP listener (port 80 on .20)
+  hostnames:
+    - homepage.lab.usmankhan.engineer
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: homepage      # the ClusterIP Service
+          port: 3000

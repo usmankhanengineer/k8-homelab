@@ -109,18 +109,14 @@ metadata:
   namespace: homepage
   labels:
     app.kubernetes.io/name: homepage
-  annotations:
-    # TEMPORARY test of MetalLB on its own. Will become ClusterIP behind Traefik.
-    metallb.io/loadBalancerIPs: "192.168.1.21"
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app.kubernetes.io/name: homepage
   ports:
     - name: http
       port: 3000
       targetPort: http
-      nodePort: 30300   # pinned so the bookmark is predictable
       protocol: TCP
 ---
 apiVersion: apps/v1
@@ -172,7 +168,7 @@ spec:
                   fieldPath: status.podIP
             # Pod IP entry is required for the probes. Worker IPs allow NodePort access.
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "$(MY_POD_IP):3000,192.168.1.104:30300,192.168.1.105:30300,192.168.1.21:3000"
+              value: "$(MY_POD_IP):3000,homepage.lab.usmankhan.engineer"
           ports:
             - name: http
               containerPort: 3000

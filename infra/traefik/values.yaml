@@ -1,0 +1,47 @@
+# Traefik Helm values - homelabs-k8
+# Chart: traefik/traefik 42.3.0 (default Traefik Proxy v3.7.x)
+# Routing via Kubernetes Gateway API (standard channel CRDs v1.6.3, installed separately).
+#
+# Install:
+#   helm install traefik traefik/traefik --version 42.3.0 -n traefik --create-namespace -f values.yaml
+
+# Gateway API on, classic Ingress off (fall back to Ingress per app only if needed).
+# kubernetesCRD (IngressRoute/Middleware) left at chart default.
+providers:
+  kubernetesGateway:
+    enabled: true
+  kubernetesIngress:
+    enabled: false
+
+# Chart-managed Gateway: allow HTTPRoutes from any namespace
+# (default is same-namespace only; Homepage lives in its own namespace).
+gateway:
+  listeners:
+    web:
+      namespacePolicy:
+        from: All
+
+# Fixed MetalLB IP - .20 is the cluster's "front door".
+service:
+  annotations:
+    metallb.io/loadBalancerIPs: "192.168.1.20"
+
+# Two replicas, one per worker (same pattern as Homepage).
+deployment:
+  replicas: 2
+
+topologySpreadConstraints:
+  - maxSkew: 1
+    topologyKey: kubernetes.io/hostname
+    whenUnsatisfiable: DoNotSchedule
+    nodeTaintsPolicy: Honor
+    matchLabelKeys:
+      - pod-template-hash
+    labelSelector:
+      matchLabels:
+        app.kubernetes.io/name: traefik
+
+# Keep at least one Traefik running during node drains/shutdowns.
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
