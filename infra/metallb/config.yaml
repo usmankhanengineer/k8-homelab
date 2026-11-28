@@ -1,0 +1,28 @@
+# MetalLB address pool + L2 advertisement - homelabs-k8
+# Apply AFTER the Helm install (needs MetalLB's CRDs):
+#   kubectl apply -f config.yaml
+#
+# LAN plan: DHCP pool is .50-.254, so .20-.39 is free for MetalLB.
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: homelab-pool
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.1.20-192.168.1.39
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: homelab-l2
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - homelab-pool
+  # Belt and braces: only workers may announce service IPs
+  nodeSelectors:
+    - matchExpressions:
+        - key: node-role.kubernetes.io/control-plane
+          operator: DoesNotExist

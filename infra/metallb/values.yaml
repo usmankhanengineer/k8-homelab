@@ -1,0 +1,25 @@
+# MetalLB Helm values - homelabs-k8
+# Chart: metallb/metallb 0.16.2 (L2 mode only)
+#
+# Install:
+#   helm install metallb metallb/metallb --version 0.16.2 -n metallb-system -f values.yaml
+#
+# Namespace metallb-system must exist first with pod-security labels set to privileged
+# (Talos enforces baseline by default; the speaker needs host networking).
+
+speaker:
+  # Chart default is true, which lets speakers run on control-plane nodes.
+  # We keep app traffic (and the speakers) on the workers only.
+  tolerateMaster: false
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+
+# FRR-K8s is the BGP backend (chart default: enabled).
+# We only use L2 mode - the home router can't do BGP - so don't deploy it.
+frrk8s:
+  enabled: false
