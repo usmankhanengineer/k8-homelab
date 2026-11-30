@@ -1,0 +1,5 @@
+secrets.yaml
+*.secret.yaml
+talosconfig
+kubeconfig
+generated/

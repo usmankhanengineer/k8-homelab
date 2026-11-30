@@ -1,0 +1,6 @@
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+  image: factory.talos.dev/metal-installer/348c0beb41fee9b42ba171a299b7d0d53cef5b2513841c23ed72e21bc1959d96:v1.14.2
+provisioning:
+  wipe: true

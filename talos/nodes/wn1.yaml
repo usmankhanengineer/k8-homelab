@@ -1,0 +1,10 @@
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: off
+hostname: homelabs-k8-wn1
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.model == "BC501A NVMe SK hynix 128GB"
