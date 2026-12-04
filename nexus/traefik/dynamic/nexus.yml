@@ -5,9 +5,18 @@ http:
       entryPoints:
         - websecure
       service: grafana
+    meshcentral:
+      rule: "Host(`meshcentral.nexus.usmankhan.engineer`)"
+      entryPoints:
+        - websecure
+      service: meshcentral
 
   services:
     grafana:
       loadBalancer:
         servers:
           - url: "http://grafana:3000"
+    meshcentral:
+      loadBalancer:
+        servers:
+          - url: "http://meshcentral:443"

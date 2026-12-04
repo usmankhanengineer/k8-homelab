@@ -6,8 +6,8 @@ services:
     restart: unless-stopped
     env_file: .env
     ports:
-      - "8080:80"    # temporary: move to 80 at cutover
-      - "8443:443"   # temporary: move to 443 at cutover
+      - "80:80"
+      - "443:443"
     volumes:
       - ./traefik.yml:/etc/traefik/traefik.yml:ro
       - ./dynamic:/etc/traefik/dynamic:ro

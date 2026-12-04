@@ -9,17 +9,29 @@ services:
       HOSTNAME: "meshcentral.nexus.usmankhan.engineer"
       ALLOW_NEW_ACCOUNTS: "false"
       LOCAL_SESSION_RECORDING: "false"
-    ports:
-      - "443:443"
-      - "80:80"
+      # TLS terminates at Traefik; MeshCentral serves plain HTTP on 443 inside the container.
+      TLS_OFFLOAD: "true"
+      # Trust forwarded headers from any source. Safe ONLY because no ports are published:
+      # MeshCentral is reachable solely via its own network and the proxy network (Traefik).
+      # If a port is ever published again, replace "true" with Traefik's IP/subnet.
+      TRUSTED_PROXY: "true"
+      # REVERSE_PROXY (certUrl) intentionally unset: only needed for MeshAgents, none installed.
+    # No ports published: Traefik is the only way in.
     volumes:
       - data:/opt/meshcentral/meshcentral-data
       - files:/opt/meshcentral/meshcentral-files
       - web:/opt/meshcentral/meshcentral-web
       - backups:/opt/meshcentral/meshcentral-backups
+    networks:
+      - default
+      - proxy
 
 volumes:
   data:
   files:
   web:
   backups:
+
+networks:
+  proxy:
+    external: true
