@@ -1,0 +1,23 @@
+name: traefik
+services:
+  traefik:
+    image: traefik:v3.7.17
+    container_name: traefik
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:80"    # temporary: move to 80 at cutover
+      - "8443:443"   # temporary: move to 443 at cutover
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - acme:/letsencrypt
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  acme:

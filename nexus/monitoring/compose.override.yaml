@@ -1,0 +1,11 @@
+# Joins Grafana to the shared "proxy" network so Traefik can reach it.
+# Merged automatically by docker compose. Delete this file to undo.
+services:
+  grafana:
+    networks:
+      - default
+      - proxy
+
+networks:
+  proxy:
+    external: true

@@ -1,0 +1,3 @@
+# Secrets - never commit (applies to every folder)
+.env
+acme.json
